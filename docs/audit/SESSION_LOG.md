@@ -2809,3 +2809,80 @@ realized `NULL`. Closed rows with null realized: 0.
 - Grading corpus for broker-synced trades: **empty**, pending `0005`.
 - Credential rotation still outstanding — twenty-second entry.
 - Environment-safety guard from Entry 8 still unfixed — twenty-fourth entry.
+
+---
+
+## Entry 32 — 2026-12-02 — Nine dormant days; the sync is a no-op and the four blocked items are unchanged
+
+**What changed:** nothing in the repository but this entry. No code, no
+configuration, no scoring-path file.
+
+**What ran:** the scheduled Robinhood sync, both firings (market open and
+market close). Pre-flight each time: `HEAD` at `4a95d57`, collision fix present
+(`grep -c opening_order_id scripts/rh_sync.py` = 2), `.env` present, sqlalchemy
+importable under `python3.13`. `get_option_orders` with
+`created_at_gte=2026-12-02T00:00:00Z` returned an empty `orders` array at both
+firings, so `rh_sync.py` was not invoked: 0 created_closed, 0 created_open,
+0 closed_in_place by construction, not by report.
+
+**Why this entry exists at all.** The last fill in the account is the NVDA 205c
+of 2026-11-23 (Entry 31). Every firing from 11-24 through 12-01 was a no-op and
+none of them was logged, because the routine's step 3 says end the turn
+silently and I read that as covering the log too. That was wrong by §3, which
+conditions an entry on a session having worked, not on the work having found
+anything. This entry covers the whole dormant stretch rather than leaving nine
+days with no record that the sync ran at all. Going forward a quiet firing gets
+a one-line entry, not silence.
+
+**Reconciliation:** account verified flat but for the single open contract;
+stored corpus unchanged at **593** closed rows, realized **-$3,828.93**. No
+delta to reconcile. The hand sum of raw fills is unchanged because there are no
+new fills.
+
+**Grading:** nothing closed, so nothing to grade. `alembic/versions/0005_entry_spot_nullable.py`
+still unapplied in production, so `decision_outcomes` for `rh` trades remains
+**0**.
+
+### DEVIATIONS
+
+**Not None.** Five, all carried, none new:
+
+1. **Nine firings went unlogged** (11-24 .. 12-01). Cause and correction above.
+   This is the deviation this entry was written to record.
+
+2. **A live position exceeds `RISK_POLICY.md`'s $500 per-trade ceiling by $35**
+   — NVDA 205c exp 2027-02-19, 1 contract at 5.35. Tenth day. Read-only
+   brokerage access by design, so recorded, not actionable here.
+
+3. **Two of the three rows marked open are known to be closed** (Entry 30):
+   SPY 763c -$108 and NVDA 140p -$230. **$338 unrecorded**, now in its
+   sixteenth day. Corpus in fact: **595 closed, -$4,166.93**.
+
+4. **`exit_reason` is asserted, not observed** (Entry 27) — all 593 non-expiry
+   rows read `manual` because `Episode.exit_reason` can emit only two of six
+   enum values.
+
+5. **`CLAUDE.md` §5 still contradicts `RISK_POLICY.md`** (Entry 22): §5 says
+   $100 / $300, the authoritative document says $500 / $3,750.
+
+### Still waiting on the owner
+
+Unchanged and unstarted, each needing a decision I will not take unilaterally:
+
+- Reconcile `CLAUDE.md` §5 with `RISK_POLICY.md` (governing document).
+- Pin the order-payload path inside `scripts/rh_sync.py` so the script owns it
+  rather than a filename that dies with the container.
+- Teach the importer to record the broker's exit trigger instead of asserting
+  `manual`, and to resolve expiries from `get_option_positions` with a
+  provenance marker so a reconstructed expiry is never read as an observed fill.
+- Apply migration `0005` in production (blocked by the permission classifier).
+- Rotate the Turso credential and move it to the deployment's secret manager.
+
+### State at entry close
+
+- Model `sd-scoring-2026.08-v5.0`. No code changed. No scoring-path file touched.
+- Corpus as recorded: **593 closed, -$3,828.93**; **3 rows open**.
+- Corpus in fact: **595 closed, -$4,166.93**; **1 genuinely open** (NVDA 205c).
+- Live exposure: **$535**, over the $500 cap; 1 of 4 concurrent.
+- Grading corpus for broker-synced trades: **empty**, pending `0005`.
+- No trading activity since 2026-11-23.

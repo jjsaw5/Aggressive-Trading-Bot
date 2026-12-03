@@ -2886,3 +2886,22 @@ Unchanged and unstarted, each needing a decision I will not take unilaterally:
 - Live exposure: **$535**, over the $500 cap; 1 of 4 concurrent.
 - Grading corpus for broker-synced trades: **empty**, pending `0005`.
 - No trading activity since 2026-11-23.
+
+---
+
+## Entry 33 — 2026-12-03 — Quiet firing (market open)
+
+Sync ran; pre-flight clean (`HEAD` `54a16be`, collision fix = 2, `.env`
+present, sqlalchemy under `python3.13`). `get_option_orders` with
+`created_at_gte=2026-12-03T00:00:00Z` returned an empty `orders` array, so
+`rh_sync.py` was not invoked and nothing was created or closed. Corpus as
+recorded unchanged: **593 closed, -$3,828.93**, 3 rows open. No fills since
+2026-11-23.
+
+### DEVIATIONS
+
+**Not None**, but nothing new — the four carried items of Entry 32 §2-5 stand
+unchanged: the $535 NVDA 205c over the $500 cap (11th day), **$338 unrecorded**
+from two falsely-open rows (17th day), `exit_reason` asserted rather than
+observed, and `CLAUDE.md` §5 contradicting `RISK_POLICY.md`. The five
+owner-blocked items are unstarted.

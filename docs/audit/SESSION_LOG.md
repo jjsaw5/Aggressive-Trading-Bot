@@ -2905,3 +2905,24 @@ unchanged: the $535 NVDA 205c over the $500 cap (11th day), **$338 unrecorded**
 from two falsely-open rows (17th day), `exit_reason` asserted rather than
 observed, and `CLAUDE.md` §5 contradicting `RISK_POLICY.md`. The five
 owner-blocked items are unstarted.
+
+---
+
+## Entry 34 — 2026-12-03 — Quiet firing (market close); one entry per dormant day from here
+
+Second firing of the day. Pre-flight clean (`HEAD` `0b519c9`, collision fix = 2,
+`.env` present, sqlalchemy under `python3.13`); empty `orders` array again, so
+`rh_sync.py` was not invoked. Corpus as recorded unchanged: **593 closed,
+-$3,828.93**, 3 rows open.
+
+**Process note:** two near-identical entries a day for a dormant account is
+noise that will bury the real entries. From here a day with no fills gets a
+single entry, written at the close firing and naming both firings; a day with
+fills gets its own entry as before. This is a change to how the log is kept,
+not to what it must record — §3 still gets an entry per working session with an
+explicit DEVIATIONS section, and silence is still never the record.
+
+### DEVIATIONS
+
+**Not None**, nothing new: the four carried items of Entry 32 §2-5 and the five
+owner-blocked items stand exactly as recorded there.

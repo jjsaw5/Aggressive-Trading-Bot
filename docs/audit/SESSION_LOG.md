@@ -2926,3 +2926,31 @@ explicit DEVIATIONS section, and silence is still never the record.
 
 **Not None**, nothing new: the four carried items of Entry 32 §2-5 and the five
 owner-blocked items stand exactly as recorded there.
+
+---
+
+## Entry 35 — 2026-12-04 — Dormant day (both firings)
+
+First entry under Entry 34's one-per-dormant-day rule. Both firings ran with a
+clean pre-flight (`HEAD` `f5f97fa`, collision fix = 2, `.env` present,
+sqlalchemy under `python3.13`) and `get_option_orders` with
+`created_at_gte=2026-12-04T00:00:00Z` returned an empty `orders` array at
+13:40:47Z and again at 20:15:39Z, so `rh_sync.py` was not invoked either time.
+The open firing's result is recorded here from a scratchpad note written at the
+time; the container survived the day, so nothing was reconstructed from memory.
+
+Corpus as recorded unchanged: **593 closed, -$3,828.93**, 3 rows open. No fills
+since 2026-11-23 — eleven sessions.
+
+### DEVIATIONS
+
+**Not None**, nothing new: the four carried items of Entry 32 §2-5 stand
+(the $535 NVDA 205c over the $500 cap, **$338 unrecorded** from two
+falsely-open rows, `exit_reason` asserted rather than observed, `CLAUDE.md` §5
+contradicting `RISK_POLICY.md`), and the five owner-blocked items are unstarted.
+
+One gap worth naming about the new rule: deferring the day's entry to the close
+firing means a container recycle between the two firings would leave the open
+firing recorded only in a scratchpad note that the recycle destroys. On such a
+day the entry will say the open firing's pre-flight is unverifiable rather than
+assert it went cleanly.

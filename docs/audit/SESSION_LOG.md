@@ -2954,3 +2954,133 @@ firing means a container recycle between the two firings would leave the open
 firing recorded only in a scratchpad note that the recycle destroys. On such a
 day the entry will say the open firing's pre-flight is unverifiable rather than
 assert it went cleanly.
+
+---
+
+## Entry 36 — 2026-12-07 — The $535 position closed for $99; two fills synced, both ungraded
+
+**What changed:** two rows in production. No code, no configuration, no
+scoring-path file.
+
+### The fills
+
+Three filled orders, all NVDA, all `equity_options_extended_hours`:
+
+| time (UTC) | side | contract | price | effect |
+|---|---|---|---|---|
+| 17:24:40 | sell | 205c exp 2027-02-19 | 0.99 | close |
+| 17:25:54 | buy | 131p exp 2026-12-07 | 1.20 | open |
+| 20:01:27 | sell | 131p exp 2026-12-07 | 1.57 | close |
+
+- **NVDA 205c** — the position Entry 31 recorded as a breach of the $500 cap,
+  bought 11-23 at 5.35. Sold at 0.99 fourteen days later: **-$436.00**, a
+  **-81.5%** round trip. It was closed with 74 days still to run, so the 88-DTE
+  concern in Entry 31 did not get tested; what it cost is not a theta question.
+- **NVDA 131p** — same-day open and close on expiration day, 1.20 -> 1.57:
+  **+$37.00**. Entered 74 seconds after the 205c was sold.
+
+Day realized: **-$399.00**.
+
+### The pull window, and why it was not today's slice
+
+The routine says pull all orders and follow the cursors. The cumulative payload
+it assumes died with a container in November, and today was the first firing
+since then where the account was **not** flat at the window boundary — the 205c
+opened on 11-23. Feeding today's slice alone would have handed the importer a
+closing fill with no opener: `Episode.opened_at` takes `min()` over opening
+fills and `opening_order_id()` over the same list, so an orphan close raises
+`ValueError` rather than producing a wrong number. Verified by reading
+`_split_flat` and `build_episodes` before running anything.
+
+A full-history pull is also wrong, and not for a performance reason. The
+module docstring is explicit: ids written before 2026-08-24 used the old
+discriminator, so a re-sync **adds** correct rows beside the stale ones, and
+purging the stale rows "is a data decision, left to a human." Re-feeding
+everything would double-count the pre-August corpus.
+
+So the window was `created_at_gte=2026-11-23T00:00:00Z`, `state=filled` — the
+narrowest span that contains both episodes whole and touches no episode keyed
+under the old scheme. Four orders, no `next` cursor. Saved to the scratchpad as
+`rh_orders_1207.json`.
+
+### Reconciliation
+
+Dry-run first, then `--apply`. Both runs reported the same thing: 1
+created_closed, 0 created_open, 1 closed_in_place, 0 skipped, 0 split.
+
+| | before | after | delta |
+|---|---|---|---|
+| closed rows | 593 | **595** | +2 |
+| realized | -$3,828.93 | **-$4,227.93** | **-$399.00** |
+| rows marked open | 3 | **2** | -1 |
+| closed rows with null realized | 0 | 0 | 0 |
+
+The stored delta equals the hand sum from the raw fills: (0.99 - 5.35) x 100 =
+-436.00, (1.57 - 1.20) x 100 = +37.00. The 205c closed **in place** on its
+existing row `rhdf2e9e15e7`, so the open position became a closed one rather
+than a second row.
+
+**A correction to how I have been quoting the corpus.** Checking the stored
+numbers I first filtered on `id like 'rh%'` and got 584 rows / -$3,247.93, not
+the 593 / -$3,828.93 this log has carried for weeks. Both are right: the
+corpus holds **9 non-`rh` rows** totalling **-$581.00** from manual entry. The
+figure in every prior entry is the whole corpus, which is the honest thing to
+quote, but no entry has said so and I had not checked. Stating it here so the
+number is not re-derived wrongly later.
+
+### Grading
+
+Both closes attempted a live-close grade and both failed:
+`NOT NULL constraint failed: decision_snapshots.entry_spot`, once per trade.
+This is the unapplied `0005` migration, fifth week. `decision_outcomes` holds
+138 rows, none from broker-synced trades. **Two more real exits have been
+synced without being graded** — the cost of the migration is no longer
+hypothetical.
+
+### DEVIATIONS
+
+**Not None.** Five:
+
+1. **The payload file is a faithful transcription, not a byte copy.** I wrote
+   it from the tool response and dropped `ref_id`, which the importer never
+   reads. Every field it does read is verbatim. This is a deviation from the
+   routine's "complete raw JSON payload" and the second time the payload
+   handling has cost something; see §5 below.
+
+2. **Grading failed for both closes** — `0005` unapplied, owner's hands needed.
+
+3. **Two rows still marked open are known to be closed** (Entry 30): SPY 763c
+   -$108 and NVDA 140p -$230, expired worthless, **$338 still unrecorded**,
+   twentieth day. Corpus in fact: **597 closed, -$4,565.93**. Today's pull
+   window deliberately excludes their openers, so the importer cannot see them;
+   resolving them needs the owner-blocked expiry work, not a wider window.
+
+4. **`exit_reason` reads `manual` for both of today's closes** because it can
+   emit nothing else (Entry 27). The 205c was a discretionary exit, so `manual`
+   happens to be true; the 131p's is unverified. An asserted field that is
+   accidentally right is still asserted.
+
+5. **`CLAUDE.md` §5 still contradicts `RISK_POLICY.md`** (Entry 22). The
+   position that breached the $500 cap is now closed, which removes the live
+   exposure but not the contradiction.
+
+### Still waiting on the owner
+
+Unchanged. Today made the second and third items concrete rather than
+theoretical:
+
+- Reconcile `CLAUDE.md` §5 with `RISK_POLICY.md`.
+- **Pin the order-payload path inside `scripts/rh_sync.py`.** Today the script
+  was fed a hand-written file because nothing in the repository owns that path.
+- **Apply `0005`.** Two ungraded real exits today.
+- Teach the importer to record the broker's exit trigger, and to resolve
+  expiries with a provenance marker.
+- Rotate the Turso credential into the deployment's secret manager.
+
+### State at entry close
+
+- Model `sd-scoring-2026.08-v5.0`. No code changed. No scoring-path file touched.
+- Corpus as recorded: **595 closed, -$4,227.93**; **2 rows open**.
+- Corpus in fact: **597 closed, -$4,565.93**; **0 genuinely open**.
+- Live exposure: **none** — the account is flat for the first time since 11-12.
+- Grading corpus for broker-synced trades: **empty**, pending `0005`.

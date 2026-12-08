@@ -3084,3 +3084,102 @@ theoretical:
 - Corpus in fact: **597 closed, -$4,565.93**; **0 genuinely open**.
 - Live exposure: **none** — the account is flat for the first time since 11-12.
 - Grading corpus for broker-synced trades: **empty**, pending `0005`.
+
+---
+
+## Entry 37 — 2026-12-08 — A QQQ day trade for -$143, and a grade that failed silently
+
+**What changed:** one row in production. No code, no configuration, no
+scoring-path file.
+
+### The fills
+
+| time (UTC) | side | contract | limit | **executed** | market hours |
+|---|---|---|---|---|---|
+| 14:48:28 | buy open | QQQ 652c exp 2026-12-08 | 1.63 | **1.57** | regular |
+| 19:31:29 | sell close | QQQ 652c exp 2026-12-08 | 0.13 | **0.14** | extended |
+
+Opened and closed on expiration day, 1 contract. Realized **-$143.00**.
+
+**First payload in this corpus where the order's limit price and the execution
+price differ** — on both legs, and in opposite directions. The importer reads
+`executions[].price`, so it is right by construction; quoting the order-level
+`price` would have booked (0.13 - 1.63) x 100 = -$150.00, a $7 error on a
+$143 trade. `processed_premium` (157 paid, 14 received) agrees with the
+executions independently, which is why this is recorded as a confirmation
+rather than a discrepancy. Worth knowing that the two fields can disagree: any
+future reader of these payloads should take the executions.
+
+### Pull and reconciliation
+
+Account was flat at the window boundary (Entry 36), so today's slice is
+self-contained and `created_at_gte=2026-12-08T00:00:00Z`, `state=filled` was
+sufficient — no need for the wider window Entry 36 required. Two orders, no
+`next` cursor. Dry-run, then `--apply`; both reported 1 created_closed, 0
+created_open, 0 closed_in_place, 0 skipped, 0 split.
+
+| | before | after | delta |
+|---|---|---|---|
+| closed rows | 595 | **596** | +1 |
+| realized | -$4,227.93 | **-$4,370.93** | **-$143.00** |
+| rows marked open | 2 | 2 | 0 |
+| closed rows with null realized | 0 | 0 | 0 |
+
+Stored delta equals the hand sum: (0.14 - 1.57) x 100 = -143.00.
+
+### Grading: the failure mode changed, and the quieter one is worse
+
+Yesterday both closes logged `live_close_grade_failed` with the `entry_spot`
+NOT NULL constraint. **Today's close logged nothing at all** — and produced no
+grade either. `decision_outcomes` still holds exactly **138** rows, the same
+count as before the apply.
+
+So there are two distinct ways a broker-synced close goes ungraded, and only
+one of them announces itself. A close with a decision snapshot attached fails
+loudly on `0005`; a close with no snapshot to attach fails silently. **Absence
+of a warning is not evidence of a grade.** Every reconciliation from here
+checks the outcome count, not the log output.
+
+Verified while checking this, and worth recording because the log has asserted
+it for weeks without a direct measurement: all 138 outcome rows resolved
+between **2026-07-24** and **2026-07-29**. The 9 `live_close` rows carry P&L
+-62, -66, -131 and so on — the same figures as the 9 non-`rh` manual rows noted
+in Entry 36. The earliest broker-synced close in the corpus is 2026-04-15.
+**No `rh` close has ever been graded, and nothing has been graded at all since
+July.** Previous entries said "grading corpus for broker-synced trades: empty";
+that is now measured rather than inferred. The schema has no `trade_id` on
+`decision_outcomes`, which is why the join I first reached for does not exist.
+
+### DEVIATIONS
+
+**Not None.** Five:
+
+1. **Today's close was never graded and nothing said so.** New finding, above.
+   Not a new defect — a newly visible one.
+
+2. **`0005` still unapplied**, sixth week. Three real exits in two days have
+   gone ungraded.
+
+3. **Two rows still marked open are known to be closed** (Entry 30): SPY 763c
+   -$108, NVDA 140p -$230. **$338 unrecorded**, twenty-first day. Corpus in
+   fact: **598 closed, -$4,708.93**.
+
+4. **`exit_reason` reads `manual`** on a trade closed 10 minutes before the
+   bell on expiration day — plausibly a time stop, recorded as discretionary
+   because the field can say nothing else (Entry 27).
+
+5. **`CLAUDE.md` §5 still contradicts `RISK_POLICY.md`** (Entry 22). Today's
+   trade is well inside both.
+
+### Still waiting on the owner
+
+Unchanged, five items (Entry 36). Today sharpens two: **`0005`**, and the
+**payload path**, which was again a hand-written file.
+
+### State at entry close
+
+- Model `sd-scoring-2026.08-v5.0`. No code changed. No scoring-path file touched.
+- Corpus as recorded: **596 closed, -$4,370.93**; **2 rows open**.
+- Corpus in fact: **598 closed, -$4,708.93**; **0 genuinely open**.
+- Live exposure: **none**. Flat at the close for the second day running.
+- Grading corpus: **138 rows, none later than 2026-07-29, none from an `rh` trade.**

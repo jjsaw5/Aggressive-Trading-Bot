@@ -3183,3 +3183,25 @@ Unchanged, five items (Entry 36). Today sharpens two: **`0005`**, and the
 - Corpus in fact: **598 closed, -$4,708.93**; **0 genuinely open**.
 - Live exposure: **none**. Flat at the close for the second day running.
 - Grading corpus: **138 rows, none later than 2026-07-29, none from an `rh` trade.**
+
+---
+
+## Entry 38 — 2026-12-09 — Dormant day (both firings)
+
+Both firings ran with a clean pre-flight (`HEAD` `24ebab9`, collision fix = 2,
+`.env` present, sqlalchemy under `python3.13`); `get_option_orders` with
+`created_at_gte=2026-12-09T00:00:00Z`, `state=filled` returned an empty
+`orders` array at 13:40:26Z and again at 20:15:32Z, so `rh_sync.py` was not
+invoked. The open firing's result comes from a scratchpad note written at the
+time; the container survived the day, nothing reconstructed.
+
+Corpus as recorded unchanged: **596 closed, -$4,370.93**, 2 rows open. Account
+flat for the third consecutive close.
+
+### DEVIATIONS
+
+**Not None**, nothing new. The five carried items of Entry 37 stand: today's
+close produced nothing to grade, so the silent-grading finding is untested
+rather than resolved; `0005` unapplied; **$338 unrecorded** from the two
+falsely-open rows (twenty-second day); `exit_reason` asserted; `CLAUDE.md` §5
+contradicting `RISK_POLICY.md`. The five owner-blocked items are unstarted.

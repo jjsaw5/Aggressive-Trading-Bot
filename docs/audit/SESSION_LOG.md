@@ -3205,3 +3205,25 @@ close produced nothing to grade, so the silent-grading finding is untested
 rather than resolved; `0005` unapplied; **$338 unrecorded** from the two
 falsely-open rows (twenty-second day); `exit_reason` asserted; `CLAUDE.md` §5
 contradicting `RISK_POLICY.md`. The five owner-blocked items are unstarted.
+
+---
+
+## Entry 39 — 2026-12-10 — Dormant day (both firings)
+
+Both firings clean on pre-flight (`HEAD` `920c712`, collision fix = 2, `.env`
+present, sqlalchemy under `python3.13`); `get_option_orders` with
+`created_at_gte=2026-12-10T00:00:00Z`, `state=filled` returned an empty
+`orders` array at 13:40:33Z and again at 20:15:27Z. `rh_sync.py` not invoked.
+Open-firing result taken from a scratchpad note written at the time; container
+survived the day.
+
+Corpus as recorded unchanged: **596 closed, -$4,370.93**, 2 rows open. Flat for
+the fourth consecutive close; two fills in the last nine sessions.
+
+### DEVIATIONS
+
+**Not None**, nothing new — the five carried items of Entry 37 stand unchanged:
+`0005` unapplied (sixth week), **$338 unrecorded** from the two falsely-open
+rows (twenty-third day), the silent-grading finding untested on a day with no
+closes, `exit_reason` asserted, `CLAUDE.md` §5 contradicting `RISK_POLICY.md`.
+The five owner-blocked items are unstarted.

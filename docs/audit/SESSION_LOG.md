@@ -3270,3 +3270,23 @@ consecutive flat close; four trading days since the last fill.
 unapplied, **$338 unrecorded** (twenty-seventh day), the silent-grading finding
 untested, `exit_reason` asserted, `CLAUDE.md` §5 contradicting
 `RISK_POLICY.md`. The five owner-blocked items are unstarted.
+
+---
+
+## Entry 42 — 2026-12-15 — Dormant day (both firings)
+
+Both firings clean on pre-flight (`HEAD` `4574933`, collision fix = 2, `.env`
+present, sqlalchemy under `python3.13`); `get_option_orders` with
+`created_at_gte=2026-12-15T00:00:00Z`, `state=filled` returned an empty
+`orders` array at 13:40:27Z and again at 20:15:30Z. `rh_sync.py` not invoked.
+Open-firing result from a scratchpad note written at the time.
+
+Corpus as recorded unchanged: **596 closed, -$4,370.93**, 2 rows open. Seventh
+consecutive flat close.
+
+### DEVIATIONS
+
+**Not None**, nothing new — the five carried items of Entry 37 stand: `0005`
+unapplied, **$338 unrecorded** (twenty-eighth day), the silent-grading finding
+untested, `exit_reason` asserted, `CLAUDE.md` §5 contradicting
+`RISK_POLICY.md`. The five owner-blocked items are unstarted.

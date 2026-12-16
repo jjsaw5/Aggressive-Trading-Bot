@@ -3290,3 +3290,100 @@ consecutive flat close.
 unapplied, **$338 unrecorded** (twenty-eighth day), the silent-grading finding
 untested, `exit_reason` asserted, `CLAUDE.md` §5 contradicting
 `RISK_POLICY.md`. The five owner-blocked items are unstarted.
+
+---
+
+## Entry 43 — 2026-12-16 — Dormant day; the container was replaced and the sync can no longer reach production
+
+**What changed:** nothing in production, nothing in the repository but this
+entry. Today had no fills, so nothing needed writing — which is the only reason
+the environment loss below cost nothing today.
+
+### The firings
+
+Open firing (13:40:36Z) ran on the old container with a clean pre-flight and
+returned an empty `orders` array. Between the firings **the session was given a
+new cloud container**: the checkout came back on the right branch at `4a7dc90`
+with the collision fix present (= 2), but `.env` was gone, the dependencies
+were gone, and the scratchpad — including the open firing's note and the
+December payload files — was gone with it. The open-firing result above is
+therefore recalled from this conversation, not read from a note; it is recorded
+as such rather than presented as verified.
+
+Close firing (20:15:29Z): `get_option_orders` with
+`created_at_gte=2026-12-16T00:00:00Z`, `state=filled` returned an empty
+`orders` array. `rh_sync.py` not invoked.
+
+Dependencies reinstalled (`pip install -e .`, `app.db.session` imports).
+**`.env` was not restored** — the credential's value is not in this session's
+context, and writing it into a chat or a file from memory is exactly what §4
+forbids. It has to come from the owner or the deployment's secret manager.
+
+### A finding that matters more than today's no-op
+
+With `.env` absent, `app.db.session` does not fail for want of a credential —
+it falls back to a **local Postgres default** and tries `127.0.0.1:5432`:
+
+    DB UNREACHABLE: OperationalError (psycopg.OperationalError) connection
+    failed: connection to server at "127.0.0.1", port 5432 failed
+
+Today that is a refused connection and an obvious error. But the failure mode
+it implies is not obvious: a sync run in a container that has no credential but
+*does* have something listening on 5432 would connect to the wrong database and
+report success. The guard against writing to the wrong store is currently "no
+local Postgres happens to be running," which is an accident, not a control.
+This is the same shape as FINDING_01 — a default that silently stands in for an
+absent measurement.
+
+### Reconciliation
+
+None possible and none needed: the corpus could not be read this firing, and
+nothing was written. Last verified state stands from Entry 37 — **596 closed,
+-$4,370.93**, 2 rows open.
+
+### DEVIATIONS
+
+**Not None.** Seven:
+
+1. **Production is unreachable from this session.** The next firing with a fill
+   cannot sync. It will pull and report rather than guess.
+
+2. **`.env` cannot be restored from here**, by design. Needs the owner.
+
+3. **A missing credential degrades to a local-Postgres default** rather than
+   refusing to start. New finding, above.
+
+4. **The open firing's result is recalled, not noted** — the scratchpad note
+   died with the container. Flagged rather than smoothed over, per the gap
+   named in Entry 35.
+
+5. **`0005` still unapplied**, seventh week.
+
+6. **$338 still unrecorded** from the two falsely-open rows (twenty-ninth day);
+   corpus in fact **598 closed, -$4,708.93**.
+
+7. **`exit_reason` asserted** (Entry 27) and **`CLAUDE.md` §5 contradicting
+   `RISK_POLICY.md`** (Entry 22), both unchanged.
+
+### Still waiting on the owner
+
+Now six, in priority order — the first is new and blocks the routine itself:
+
+- **Restore the Turso credential** to this environment (secret manager, or the
+  environment's secret store — not a chat message). Until then a fill-bearing
+  day cannot be synced. Rotating it, long outstanding, is the natural moment.
+- Apply `0005`.
+- Pin the order-payload path inside `scripts/rh_sync.py`.
+- Teach the importer the broker's exit trigger, and expiry resolution with a
+  provenance marker.
+- Reconcile `CLAUDE.md` §5 with `RISK_POLICY.md`.
+- Consider whether an absent database credential should be a hard start-up
+  failure rather than a fallback to localhost.
+
+### State at entry close
+
+- Model `sd-scoring-2026.08-v5.0`. No code changed. No scoring-path file touched.
+- Checkout `4a7dc90`, collision fix present, deps reinstalled, **`.env` absent**.
+- Corpus as last verified (Entry 37): **596 closed, -$4,370.93**; 2 rows open.
+- Live exposure: none observed; the account was flat at the last verified read.
+- Grading corpus: 138 rows, none later than 2026-07-29, none from an `rh` trade.

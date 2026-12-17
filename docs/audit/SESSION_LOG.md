@@ -3387,3 +3387,30 @@ Now six, in priority order — the first is new and blocks the routine itself:
 - Corpus as last verified (Entry 37): **596 closed, -$4,370.93**; 2 rows open.
 - Live exposure: none observed; the account was flat at the last verified read.
 - Grading corpus: 138 rows, none later than 2026-07-29, none from an `rh` trade.
+
+---
+
+## Entry 44 — 2026-12-17 — Dormant day; `.env` still absent, so the sync is still read-only
+
+Both firings: `HEAD` `7d95c81`, collision fix = 2, dependencies present,
+**`.env` still missing** — the credential has not been restored, so
+production remains unreachable from this session (Entry 43).
+`get_option_orders` with `created_at_gte=2026-12-17T00:00:00Z`,
+`state=filled` returned an empty `orders` array at 13:40:40Z and again at
+20:15:21Z, so nothing needed writing and the broken write path cost nothing
+again today. `rh_sync.py` not invoked.
+
+Corpus as last verified (Entry 37): **596 closed, -$4,370.93**, 2 rows open —
+unchanged, and unverifiable from here until the credential returns. Recorded as
+last-verified, not as current.
+
+### DEVIATIONS
+
+**Not None**, nothing new — all seven of Entry 43 stand, in particular:
+production unreachable (second day); `.env` not restorable from this session;
+a missing credential degrading to a localhost Postgres default rather than
+refusing to start; `0005` unapplied; **$338 unrecorded** (thirtieth day);
+`exit_reason` asserted; `CLAUDE.md` §5 contradicting `RISK_POLICY.md`.
+
+The six owner items are unstarted. The credential, reported in chat yesterday,
+is the one that blocks the routine itself.

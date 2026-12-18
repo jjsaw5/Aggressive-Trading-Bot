@@ -3414,3 +3414,25 @@ refusing to start; `0005` unapplied; **$338 unrecorded** (thirtieth day);
 
 The six owner items are unstarted. The credential, reported in chat yesterday,
 is the one that blocks the routine itself.
+
+---
+
+## Entry 45 — 2026-12-18 — Dormant day; third day without the credential
+
+Both firings: `HEAD` `df2a706`, collision fix = 2, dependencies present,
+**`.env` still missing** (third day). `get_option_orders` with
+`created_at_gte=2026-12-18T00:00:00Z`, `state=filled` returned an empty
+`orders` array at 13:40:36Z and again at 20:15:15Z. `rh_sync.py` not invoked;
+nothing needed writing.
+
+Corpus as last verified (Entry 37): **596 closed, -$4,370.93**, 2 rows open.
+Still last-verified rather than current — the store cannot be read from here.
+Seven trading days since the last fill (2026-12-08).
+
+### DEVIATIONS
+
+**Not None**, nothing new — all seven of Entry 43 stand. **$338 unrecorded**
+is at thirty-one days, `0005` at seven weeks, and the credential at three days.
+The six owner items are unstarted; per the routine's own instruction not to
+repeat a standing warning, the credential was reported in chat on 12-16 and has
+not been repeated since.
